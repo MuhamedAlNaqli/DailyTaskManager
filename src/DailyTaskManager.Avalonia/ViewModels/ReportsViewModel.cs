@@ -16,15 +16,19 @@ using DailyTaskManager.Core.Models;
 
 namespace DailyTaskManager.Avalonia.ViewModels;
 
-/// <summary>A calendar month that can be reported on</summary>
+/// <summary>A billing month (26th to 25th) that can be reported on</summary>
 public class MonthChoice
 {
-    public MonthChoice(DateTime firstDay)
+    public MonthChoice(DateTime month)
     {
-        From = firstDay;
-        To = firstDay.AddMonths(1).AddDays(-1);
-        Name = firstDay.ToString("MMMM yyyy", Loc.Culture);
+        Month = new DateTime(month.Year, month.Month, 1);
+        From = BillingPeriod.From(Month);
+        To = BillingPeriod.To(Month);
+        Name = $"{Month.ToString("MMMM yyyy", Loc.Culture)} ({From:d.M.} - {To:d.M.})";
     }
+
+    /// <summary>First day of the month the period is named after</summary>
+    public DateTime Month { get; }
 
     public DateTime From { get; }
 
@@ -169,7 +173,7 @@ public partial class ReportsViewModel : ObservableObject, IDisposable
         _dialogService = dialogService;
         _logger = logger;
 
-        var thisMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var thisMonth = BillingPeriod.MonthOf(DateTime.Today);
         for (var i = 0; i < 24; i++) Months.Add(new MonthChoice(thisMonth.AddMonths(-i)));
         SelectedMonth = Months[0];
 
@@ -367,7 +371,7 @@ public partial class ReportsViewModel : ObservableObject, IDisposable
 
     private string FileSuffix()
     {
-        var month = SelectedMonth?.From ?? DateTime.Today;
+        var month = SelectedMonth?.Month ?? BillingPeriod.MonthOf(DateTime.Today);
         var suffix = $"{month:MMyy}";
         if (SelectedClient?.Id > 0)
         {

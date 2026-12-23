@@ -406,8 +406,9 @@ public class DateFilteringIntegrationTest
         var vm = _serviceProvider!.GetRequiredService<AnalyticsViewModel>();
         await Task.Delay(2500);
 
-        // "This month" is a daily chart with one bar per calendar day
-        var daysInMonth = DateTime.DaysInMonth(DateTime.Today.Year, DateTime.Today.Month);
+        // "This month" is a daily chart with one bar per day of the billing month (26th to 25th)
+        var month = DailyTaskManager.Core.Models.BillingPeriod.MonthOf(DateTime.Today);
+        var daysInMonth = (DailyTaskManager.Core.Models.BillingPeriod.To(month) - DailyTaskManager.Core.Models.BillingPeriod.From(month)).Days + 1;
         Assert.IsTrue(vm.IsDailyChart);
         Assert.AreEqual(daysInMonth, vm.Bars.Count);
 
@@ -432,7 +433,7 @@ public class DateFilteringIntegrationTest
         Assert.IsNotNull(vm.SelectedMonth);
         Assert.AreEqual(24, vm.Months.Count);
 
-        vm.SelectedMonth = vm.Months.Single(m => m.From == new DateTime(2025, 8, 1));
+        vm.SelectedMonth = vm.Months.Single(m => m.Month == new DateTime(2025, 8, 1));
         await Task.Delay(2000);
         Assert.IsTrue(vm.TotalHours > 0, "The test account has entries in August 2025");
         Assert.IsTrue(vm.EntryCount > 0);
@@ -467,7 +468,7 @@ public class DateFilteringIntegrationTest
             StringAssert.Contains(vm.RateHint, "R-1");
 
             // A month before the contract has no rate to offer
-            vm.SelectedMonth = vm.Months.Single(m => m.From == new DateTime(DateTime.Today.Year - 1, DateTime.Today.Month, 1));
+            vm.SelectedMonth = vm.Months.Single(m => m.Month == new DateTime(DateTime.Today.Year - 1, DateTime.Today.Month, 1));
             await Task.Delay(2500);
             StringAssert.Contains(vm.RateHint, "No contract");
         }

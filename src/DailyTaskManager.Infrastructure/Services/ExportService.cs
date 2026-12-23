@@ -464,8 +464,9 @@ public class ExportService : IExportService
 
         var total = tasks.Sum(t => t.Hours);
         var maxTaskDate = tasks.Any() ? tasks.Max(t => t.Date) : DateTime.Now;
-        var currentMonth = _months[maxTaskDate.ToString("MMMM", CultureInfo.InvariantCulture)];
-        var currentYear = maxTaskDate.ToString("yyyy");
+        var billingMonth = BillingPeriod.MonthOf(maxTaskDate);
+        var currentMonth = _months[billingMonth.ToString("MMMM", CultureInfo.InvariantCulture)];
+        var currentYear = billingMonth.ToString("yyyy");
         var period = tasks.Any() ? $"{currentMonth} {currentYear}." : DateTime.Now.ToString("MMMM yyyy.", CultureInfo.InvariantCulture);
         var contractNumber = ContractNumberText(settings);
 
@@ -658,8 +659,9 @@ public class ExportService : IExportService
 
         var total = tasks.Sum(t => t.Hours);
         var maxTaskDate = tasks.Any() ? tasks.Max(t => t.Date) : DateTime.Now;
-        var currentMonth = _months[maxTaskDate.ToString("MMMM", CultureInfo.InvariantCulture)];
-        var currentYear = maxTaskDate.ToString("yyyy");
+        var billingMonth = BillingPeriod.MonthOf(maxTaskDate);
+        var currentMonth = _months[billingMonth.ToString("MMMM", CultureInfo.InvariantCulture)];
+        var currentYear = billingMonth.ToString("yyyy");
         var period = tasks.Any() ? $"{currentMonth} {currentYear}." : DateTime.Now.ToString("MMMM yyyy.", CultureInfo.InvariantCulture);
         var contractNumber = ContractNumberText(settings);
 

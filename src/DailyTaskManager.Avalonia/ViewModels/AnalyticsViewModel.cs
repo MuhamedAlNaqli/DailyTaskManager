@@ -81,11 +81,12 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<PeriodChoice> Periods { get; } = new()
     {
-        new("This month", today => (new DateTime(today.Year, today.Month, 1), new DateTime(today.Year, today.Month, 1).AddMonths(1).AddDays(-1))),
-        new("Last month", today => (new DateTime(today.Year, today.Month, 1).AddMonths(-1), new DateTime(today.Year, today.Month, 1).AddDays(-1))),
+        new("This month", today => (BillingPeriod.From(BillingPeriod.MonthOf(today)), BillingPeriod.To(BillingPeriod.MonthOf(today)))),
+        new("Last month", today => (BillingPeriod.From(BillingPeriod.MonthOf(today).AddMonths(-1)), BillingPeriod.To(BillingPeriod.MonthOf(today).AddMonths(-1)))),
         new("Last 30 days", today => (today.AddDays(-29), today)),
-        new("Last 3 months", today => (new DateTime(today.Year, today.Month, 1).AddMonths(-2), new DateTime(today.Year, today.Month, 1).AddMonths(1).AddDays(-1))),
-        new("This year", today => (new DateTime(today.Year, 1, 1), new DateTime(today.Year, 12, 31))),
+        new("Last 3 months", today => (BillingPeriod.From(BillingPeriod.MonthOf(today).AddMonths(-2)), BillingPeriod.To(BillingPeriod.MonthOf(today)))),
+        // The twelve billing months of the year: 26.12. of the year before to 25.12.
+        new("This year", today => (BillingPeriod.From(new DateTime(BillingPeriod.MonthOf(today).Year, 1, 1)), BillingPeriod.To(new DateTime(BillingPeriod.MonthOf(today).Year, 12, 1)))),
         new("All time", _ => (null, null)),
     };
 
@@ -321,11 +322,11 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
     private static List<ChartBar> BuildMonthlyBars(List<DayHours> days, DateTime start, DateTime end)
     {
-        var totals = days.GroupBy(d => new DateTime(d.Date.Year, d.Date.Month, 1))
+        var totals = days.GroupBy(d => BillingPeriod.MonthOf(d.Date))
             .ToDictionary(g => g.Key, g => (Hours: g.Sum(x => x.Hours), Days: g.Count(x => x.Hours > 0)));
 
-        var first = new DateTime(start.Year, start.Month, 1);
-        var last = new DateTime(end.Year, end.Month, 1);
+        var first = BillingPeriod.MonthOf(start);
+        var last = BillingPeriod.MonthOf(end);
         var months = new List<DateTime>();
         for (var m = first; m <= last; m = m.AddMonths(1)) months.Add(m);
 
